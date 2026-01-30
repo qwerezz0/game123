@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Семейный Ужин: Найди общий язык</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .family-members {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .member {
+            width: 150px;
+            padding: 15px;
+            border-radius: 15px;
+            transition: all 0.3s;
+            cursor: pointer;
+            background-color: #f8f9fa;
+            border: 3px solid transparent;
+        }
+
+        .member:hover {
+            transform: translateY(-5px);
+        }
+
+        .member.active {
+            border-color: #3498db;
+            background-color: #e3f2fd;
+        }
+
+        .member-icon {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        .member-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .member-mood {
+            font-size: 0.9em;
+            color: #666;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dialog-box {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-left: 5px solid #3498db;
+            text-align: left;
+        }
+
+        .dialog-text {
+            font-size: 1.2em;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .dialog-author {
+            text-align: right;
+            font-style: italic;
+            color: #7f8c8d;
+        }
+
+        .topics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .topic-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 50px;
+            background-color: #ecf0f1;
+            color: #2c3e50;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .topic-btn:hover {
+            background-color: #d5dbdb;
+            transform: scale(1.05);
+        }
+
+        .topic-btn.good {
+            background-color: #2ecc71;
+            color: white;
+        }
+
+        .topic-btn.bad {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background-color: #f1f8e9;
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 20px;
+            background-color: #ecf0f1;
+            border-radius: 10px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            width: 50%;
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+
+        .controls {
+            margin-top: 25px;
+        }
+
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s;
+        }
+
+        #nextBtn {
+            background-color: #3498db;
+            color: white;
+        }
+
+        #nextBtn:hover {
+            background-color: #2980b9;
+        }
+
+        #restartBtn {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        #restartBtn:hover {
+            background-color: #7f8c8d;
+        }
+
+        .message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .success {
+            background-color: #d5f4e6;
+            color: #27ae60;
+            border: 2px solid #2ecc71;
+        }
+
+        .warning {
+            background-color: #ffeaa7;
+            color: #e67e22;
+            border: 2px solid #f39c12;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .member {
+                width: 120px;
+            }
+            
+            button {
+                padding: 12px 20px;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍽️ Семейный Ужин</h1>
+        <p class="subtitle">Помоги семье найти общие темы для разговора за ужином!</p>
+        
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="moodValue">75%</div>
+                <div class="stat-label">Настроение семьи</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="timeValue">20:00</div>
+                <div class="stat-label">Время ужина</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="roundValue">1/5</div>
+                <div class="stat-label">Раунд</div>
+            </div>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="moodBar"></div>
+        </div>
+        
+        <div class="game-area">
+            <div class="family-members">
+                <!-- Члены семьи будут сгенерированы через JS -->
+            </div>
+            
+            <div class="dialog-box">
+                <div class="dialog-text" id="dialogText">Привет! Давайте начнём ужин. Кто хочет начать разговор?</div>
+                <div class="dialog-author" id="dialogAuthor">Ведущий</div>
+            </div>
+            
+            <div class="topics" id="topicsContainer">
+                <!-- Темы для разговора будут сгенерированы через JS -->
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="nextBtn">Следующий раунд</button>
+            <button id="restartBtn">Начать заново</button>
+        </div>
+        
+        <div class="message" id="message"></div>
+    </div>
+
+    <script>
+        // Игровые данные
+        const gameData = {
+            familyMembers: [
+                { id: 1, name: "Папа", icon: "👨", mood: 70, interests: ["футбол", "автомобили", "история", "гриль"] },
+                { id: 2, name: "Мама", icon: "👩", mood: 80, interests: ["садоводство", "кулинария", "йога", "кино"] },
+                { id: 3, name: "Сын", icon: "👦", mood: 60, interests: ["видеоигры", "скейтборд", "музыка", "технологии"] },
+                { id: 4, name: "Дочь", icon: "👧", mood: 85, interests: ["рисование", "танцы", "животные", "мультфильмы"] },
+                { id: 5, name: "Бабушка", icon: "👵", mood: 90, interests: ["вязание", "старые фильмы", "выпечка", "семейные истории"] }
+            ],
+            conversationTopics: [
+                { text: "Как прошёл день?", type: "neutral", effect: 5 },
+                { text: "Какие планы на выходные?", type: "neutral", effect: 5 },
+                { text: "Посмотрите мои фотографии с отпуска!", type: "good", effect: 15 },
+                { text: "Опять ты со своим телефоном!", type: "bad", effect: -20 },
+                { text: "Давайте сыграем в настольную игру!", type: "good", effect: 20 },
+                { text: "Кто забыл вынести мусор?", type: "bad", effect: -15 },
+                { text: "Я приготовила ваш любимый пирог!", type: "good", effect: 25 },
+                { text: "Обсудим семейный бюджет?", type: "bad", effect: -25 },
+                { text: "Вспомните смешной случай из детства", type: "good", effect: 20 },
+                { text: "Политика — интересная тема, правда?", type: "bad", effect: -30 }
+            ],
+            currentRound: 1,
+            maxRounds: 5,
+            familyMood: 75,
+            currentSpeaker: null,
+            currentTime: "20:00"
+        };
+
+        // DOM элементы
+        const familyMembersContainer = document.querySelector('.family-members');
+        const dialogText = document.getElementById('dialogText');
+        const dialogAuthor = document.getElementById('dialogAuthor');
+        const topicsContainer = document.getElementById('topicsContainer');
+        const moodValue = document.getElementById('moodValue');
+        const timeValue = document.getElementById('timeValue');
+        const roundValue = document.getElementById('roundValue');
+        const moodBar = document.getElementById('moodBar');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const message = document.getElementById('message');
+
+        // Инициализация игры
+        function initGame() {
+            renderFamilyMembers();
+            updateStats();
+            startNewRound();
+            
+            // Назначаем обработчики событий
+            nextBtn.addEventListener('click', nextRound);
+            restartBtn.addEventListener('click', restartGame);
+        }
+
+        // Отрисовка членов семьи
+        function renderFamilyMembers() {
+            familyMembersContainer.innerHTML = '';
+            
+            gameData.familyMembers.forEach(member => {
+                const memberElement = document.createElement('div');
+                memberElement.className = 'member';
+                memberElement.dataset.id = member.id;
+                
+                // Определяем цвет настроения
+                let moodColor = "#27ae60"; // зеленый
+                if (member.mood < 50) moodColor = "#e74c3c"; // красный
+                else if (member.mood < 70) moodColor = "#f39c12"; // оранжевый
+                
+                memberElement.innerHTML = `
+                    <div class="member-icon">${member.icon}</div>
+                    <div class="member-name">${member.name}</div>
+                    <div class="member-mood">
+                        Настроение: <span style="color:${moodColor}; font-weight:bold">${member.mood}%</span>
+                    </div>
+                `;
+                
+                familyMembersContainer.appendChild(memberElement);
+            });
+        }
+
+        // Начало нового раунда
+        function startNewRound() {
+            // Выбираем случайного говорящего
+            const availableMembers = gameData.familyMembers.filter(m => m.mood > 30);
+            if (availableMembers.length === 0) {
+                endGame(false);
+                return;
+            }
+            
+            gameData.currentSpeaker = availableMembers[Math.floor(Math.random() * availableMembers.length)];
+            
+            // Обновляем диалог
+            const greetings = [
+                "Что нового у вас сегодня?",
+                "Есть какие-нибудь интересные новости?",
+                "Мне есть что рассказать!",
+                "Давайте поговорим о чем-нибудь приятном!"
+            ];
+            
+            dialogText.textContent = greetings[Math.floor(Math.random() * greetings.length)];
+            dialogAuthor.textContent = gameData.currentSpeaker.name;
+            
+            // Выделяем текущего говорящего
+            document.querySelectorAll('.member').forEach(el => {
+                el.classList.remove('active');
+                if (parseInt(el.dataset.id) === gameData.currentSpeaker.id) {
+                    el.classList.add('active');
+                }
+            });
+            
+            // Генерируем темы для разговора
+            generateTopics();
+            
+            // Обновляем время
+            updateTime();
+        }
+
+        // Генерация тем для разговора
+        function generateTopics() {
+            topicsContainer.innerHTML = '';
+            
+            // Создаем массив из 4 случайных тем
+            const shuffledTopics = [...gameData.conversationTopics]
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 4);
+            
+            shuffledTopics.forEach(topic => {
+                const button = document.createElement('button');
+                button.className = 'topic-btn';
+                button.textContent = topic.text;
+                button.dataset.effect = topic.effect;
+                button.dataset.type = topic.type;
+                
+                button.addEventListener('click', () => selectTopic(topic));
+                
+                topicsContainer.appendChild(button);
+            });
+        }
+
+        // Выбор темы
+        function selectTopic(topic) {
+            // Проверяем, нравится ли тема текущему говорящему
+            const speaker = gameData.currentSpeaker;
+            const isInteresting = speaker.interests.some(interest => 
+                topic.text.toLowerCase().includes(interest.toLowerCase())
+            );
+            
+            // Расчет эффекта
+            let effect = topic.effect;
+            if (isInteresting && topic.type !== "bad") effect += 10;
+            
+            // Применяем эффект ко всем членам семьи
+            gameData.familyMembers.forEach(member => {
+                if (member.id === speaker.id) {
+                    member.mood += effect;
+                } else {
+                    member.mood += effect > 0 ? effect * 0.7 : effect * 1.2;
+                }
+                
+                // Ограничиваем настроение в пределах 0-100
+                member.mood = Math.max(0, Math.min(100, member.mood));
+            });
+            
+            // Обновляем общее настроение семьи
+            updateFamilyMood();
+            
+            // Показываем реакцию
+            showMessage(topic, isInteresting, effect);
+            
+            // Обновляем отображение
+            renderFamilyMembers();
+            updateStats();
+            
+            // Делаем кнопки неактивными до следующего раунда
+            document.querySelectorAll('.topic-btn').forEach(btn => {
+                btn.disabled = true;
+                if (btn.dataset.type === "good") btn.classList.add("good");
+                if (btn.dataset.type === "bad") btn.classList.add("bad");
+            });
+            
+            // Активируем кнопку следующего раунда
+            nextBtn.disabled = false;
+        }
+
+        // Показать сообщение о реакции
+        function showMessage(topic, isInteresting, effect) {
+            message.style.display = 'block';
+            
+            let reaction = "";
+            if (effect > 15) {
+                reaction = "Отличная тема! Всем понравилось!";
+                message.className = "message success";
+            } else if (effect > 0) {
+                reaction = "Неплохая тема для разговора.";
+                message.className = "message success";
+            } else if (effect > -15) {
+                reaction = "Ой, кажется, эта тема никому не интересна.";
+                message.className = "message warning";
+            } else {
+                reaction = "О нет! Вы задели чьи-то чувства!";
+                message.className = "message warning";
+            }
+            
+            if (isInteresting && topic.type !== "bad") {
+                reaction += ` ${gameData.currentSpeaker.name} особенно заинтересовался!`;
+            }
+            
+            message.textContent = reaction;
+        }
+
+        // Следующий раунд
+        function nextRound() {
+            gameData.currentRound++;
+            
+            if (gameData.currentRound > gameData.maxRounds) {
+                endGame(true);
+                return;
+            }
+            
+            // Сбрасываем состояние
+            document.querySelectorAll('.topic-btn').forEach(btn => {
+                btn.disabled = false;
+                btn.classList.remove("good", "bad");
+            });
+            
+            message.style.display = 'none';
+            nextBtn.disabled = true;
+            
+            startNewRound();
+            updateStats();
+        }
+
+        // Обновление статистики
+        function updateStats() {
+            moodValue.textContent = `${Math.round(gameData.familyMood)}%`;
+            timeValue.textContent = gameData.currentTime;
+            roundValue.textContent = `${gameData.currentRound}/${gameData.maxRounds}`;
+            moodBar.style.width = `${gameData.familyMood}%`;
+        }
+
+        // Обновление настроения семьи (среднее значение)
+        function updateFamilyMood() {
+            const totalMood = gameData.familyMembers.reduce((sum, member) => sum + member.mood, 0);
+            gameData.familyMood = Math.round(totalMood / gameData.familyMembers.length);
+        }
+
+        // Обновление времени
+        function updateTime() {
+            const [hours, minutes] = gameData.currentTime.split(":").map(Number);
+            let newMinutes = minutes + 15;
+            let newHours = hours;
+            
+            if (newMinutes >= 60) {
+                newMinutes -= 60;
+                newHours += 1;
+            }
+            
+            gameData.currentTime = `${newHours.toString().padStart(2, '0')}:${newMinutes.toString().padStart(2, '0')}`;
+        }
+
+        // Конец игры
+        function endGame(success) {
+            dialogText.textContent = success ? 
+                "Ужин прошел прекрасно! Семья стала ещё ближе друг к другу. Отличная работа!" :
+                "О нет! Настроение семьи упало слишком низко. Ужин испорчен. Попробуйте ещё раз!";
+            
+            dialogAuthor.textContent = "Итог";
+            
+            topicsContainer.innerHTML = "";
+            nextBtn.disabled = true;
+            
+            message.style.display = 'block';
+            message.textContent = success ? 
+                `Финальное настроение семьи: ${gameData.familyMood}%. Вы отлично справились!` :
+                "Попробуйте выбирать темы, которые понравятся всем членам семьи.";
+            message.className = success ? "message success" : "message warning";
+        }
+
+        // Перезапуск игры
+        function restartGame() {
+            gameData.currentRound = 1;
+            gameData.familyMood = 75;
+            gameData.currentTime = "20:00";
+            
+            gameData.familyMembers.forEach(member => {
+                if (member.name === "Папа") member.mood = 70;
+                else if (member.name === "Мама") member.mood = 80;
+                else if (member.name === "Сын") member.mood = 60;
+                else if (member.name === "Дочь") member.mood = 85;
+                else if (member.name === "Бабушка") member.mood = 90;
+            });
+            
+            message.style.display = 'none';
+            nextBtn.disabled = false;
+            
+            initGame();
+        }
+
+        // Запуск игры при загрузке страницы
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
